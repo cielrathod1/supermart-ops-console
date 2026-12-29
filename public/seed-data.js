@@ -1,0 +1,550 @@
+window. buildInitialSeedState = function buildInitialSeedState() {
+  const today = new Date();
+  const addDays = (d) => {
+    const dt = new Date(today);
+    dt.setDate(dt.getDate() + d);
+    return dt.toISOString().slice(0, 10);
+  };
+
+  return {
+    language: 'gu',
+    staff: [
+      {
+        id: 'STF-01',
+        name: 'Ramesh Patel',
+        role: 'Cold Chain & Dairy Lead',
+        department: 'dairy_fresh',
+        shift: 'Morning (7 AM - 3 PM)',
+        attendanceToday: 'present',
+        monthDaysPresent: 26,
+        monthDaysTotal: 27,
+        lateDaysMonth: 0,
+        histAssigned: 22,
+        histOnTime: 21,
+        histLate: 1,
+        histMissed: 0,
+        histQualitySum: 106,
+        histRatedCount: 22,
+        issuesResolved: 5,
+        managerNote: 'Always checks chiller temperature & FIFO rotation accurately.'
+      },
+      {
+        id: 'STF-02',
+        name: 'Priya Sharma',
+        role: 'Senior POS Cashier - Counter 1',
+        department: 'billing_pos',
+        shift: 'Morning (7 AM - 3 PM)',
+        attendanceToday: 'present',
+        monthDaysPresent: 25,
+        monthDaysTotal: 27,
+        lateDaysMonth: 1,
+        histAssigned: 20,
+        histOnTime: 19,
+        histLate: 1,
+        histMissed: 0,
+        histQualitySum: 96,
+        histRatedCount: 20,
+        issuesResolved: 4,
+        managerNote: 'Fastest billing speed, zero cash drawer mismatch this month.'
+      },
+      {
+        id: 'STF-03',
+        name: 'Kiran Parmar',
+        role: 'Produce & Freshness Executive',
+        department: 'produce',
+        shift: 'Morning (7 AM - 3 PM)',
+        attendanceToday: 'present',
+        monthDaysPresent: 25,
+        monthDaysTotal: 27,
+        lateDaysMonth: 1,
+        histAssigned: 18,
+        histOnTime: 16,
+        histLate: 2,
+        histMissed: 0,
+        histQualitySum: 83,
+        histRatedCount: 18,
+        issuesResolved: 3,
+        managerNote: 'Morning vegetable sorting and misting done neatly before 7:45 AM.'
+      },
+      {
+        id: 'STF-04',
+        name: 'Sunil Verma',
+        role: 'Godown & GRN Supervisor',
+        department: 'godown',
+        shift: 'Full Day',
+        attendanceToday: 'present',
+        monthDaysPresent: 24,
+        monthDaysTotal: 27,
+        lateDaysMonth: 2,
+        histAssigned: 19,
+        histOnTime: 14,
+        histLate: 4,
+        histMissed: 1,
+        histQualitySum: 74,
+        histRatedCount: 19,
+        issuesResolved: 2,
+        managerNote: 'Good GRN checking, needs faster carton movement to floor.'
+      },
+      {
+        id: 'STF-05',
+        name: 'Meena Solanki',
+        role: 'FMCG Floor Associate - Aisle 1-2',
+        department: 'floor_stock',
+        shift: 'Evening (2 PM - 10 PM)',
+        attendanceToday: 'present',
+        monthDaysPresent: 24,
+        monthDaysTotal: 27,
+        lateDaysMonth: 2,
+        histAssigned: 17,
+        histOnTime: 13,
+        histLate: 3,
+        histMissed: 1,
+        histQualitySum: 66,
+        histRatedCount: 17,
+        issuesResolved: 1,
+        managerNote: 'Satisfactory shelf facing; remind to verify promo price tags.'
+      },
+      {
+        id: 'STF-06',
+        name: 'Vikram Chauhan',
+        role: 'Floor Stock Associate - Aisle 3-5',
+        department: 'floor_stock',
+        shift: 'Morning (7 AM - 3 PM)',
+        attendanceToday: 'late',
+        monthDaysPresent: 21,
+        monthDaysTotal: 27,
+        lateDaysMonth: 6,
+        histAssigned: 18,
+        histOnTime: 7,
+        histLate: 6,
+        histMissed: 5,
+        histQualitySum: 42,
+        histRatedCount: 18,
+        issuesResolved: 0,
+        managerNote: 'Repeatedly leaves Oil & Staples shelf empty; missed expiry check twice.'
+      },
+      {
+        id: 'STF-07',
+        name: 'Ajay Rathod',
+        role: 'POS Cashier - Counter 3',
+        department: 'billing_pos',
+        shift: 'Evening (2 PM - 10 PM)',
+        attendanceToday: 'late',
+        monthDaysPresent: 22,
+        monthDaysTotal: 27,
+        lateDaysMonth: 5,
+        histAssigned: 16,
+        histOnTime: 8,
+        histLate: 5,
+        histMissed: 3,
+        histQualitySum: 41,
+        histRatedCount: 16,
+        issuesResolved: 0,
+        managerNote: '2 customer complaints on slow billing & leaving counter unattended.'
+      },
+      {
+        id: 'STF-08',
+        name: 'Deepak Yadav',
+        role: 'Housekeeping & Utility Attendant',
+        department: 'housekeeping',
+        shift: 'Morning (7 AM - 3 PM)',
+        attendanceToday: 'absent',
+        monthDaysPresent: 20,
+        monthDaysTotal: 27,
+        lateDaysMonth: 4,
+        histAssigned: 15,
+        histOnTime: 8,
+        histLate: 4,
+        histMissed: 3,
+        histQualitySum: 43,
+        histRatedCount: 15,
+        issuesResolved: 1,
+        managerNote: 'Delayed spill cleanup in Aisle 3; unscheduled absence today.'
+      }
+    ],
+
+    issues: [
+      {
+        id: 'ISS-101',
+        title: 'Dairy Open Chiller Bay #2 temperature rose to 11°C',
+        description: 'Compressor making rattling noise; milk & paneer crates shifted temporarily to Bay #1. ColdTech technician called.',
+        category: 'refrigeration',
+        zone: 'Dairy Section - Chiller Bay 2',
+        priority: 'critical',
+        status: 'in_progress',
+        assignedTo: 'ColdTech HVAC Vendor / Ramesh Patel',
+        reportedAt: '08:15 AM',
+        slaTarget: '2 hrs (By 10:30 AM)',
+        notes: 'Technician arriving with relay spare part.'
+      },
+      {
+        id: 'ISS-102',
+        title: 'Billing Counter #4 barcode scanner & thermal printer jamming',
+        description: 'Handheld 2D scanner disconnects intermittently during peak rush, slowing checkout queue.',
+        category: 'pos_billing',
+        zone: 'Checkout Counter #4',
+        priority: 'high',
+        status: 'open',
+        assignedTo: 'POS IT Support / Priya Sharma',
+        reportedAt: '09:20 AM',
+        slaTarget: '1.5 hrs',
+        notes: 'USB cable swap tested; needs spare scanner unit from office.'
+      },
+      {
+        id: 'ISS-103',
+        title: 'Cooking oil pouch leak & slippery floor in Aisle 3',
+        description: '1L sunflower oil pouch leaked from bottom carton; caution cone placed, urgent mopping needed.',
+        category: 'cleanliness_safety',
+        zone: 'Aisle 3 - Edible Oils',
+        priority: 'high',
+        status: 'escalated',
+        assignedTo: 'Vikram Chauhan (Backup for Deepak)',
+        reportedAt: '09:45 AM',
+        slaTarget: '15 mins (Immediate)',
+        notes: 'Deepak absent today; escalated to floor backup.'
+      },
+      {
+        id: 'ISS-104',
+        title: 'Promo price mismatch on Festive Dryfruit Combo 500g',
+        description: 'Shelf talker shows ₹399 offer, but POS scans at ₹449 MRP. Two customers complained at Counter 3.',
+        category: 'customer_dispute',
+        zone: 'Promo Gondola #1 & POS Master',
+        priority: 'medium',
+        status: 'open',
+        assignedTo: 'Ajay Rathod / Backoffice Pricing',
+        reportedAt: '10:05 AM',
+        slaTarget: '1 hr',
+        notes: 'Update POS promo batch price & verify shelf tag.'
+      },
+      {
+        id: 'ISS-105',
+        title: '6 customer shopping trolleys have jammed front wheels',
+        description: 'Parked near entrance security desk; wheels pulling sideways and damaging floor tiles.',
+        category: 'shelf_equipment',
+        zone: 'Main Entrance Trolley Bay',
+        priority: 'medium',
+        status: 'open',
+        assignedTo: 'Sunil Verma / Local Mechanic',
+        reportedAt: 'Yesterday 06:30 PM',
+        slaTarget: 'Today 04:00 PM',
+        notes: 'Caster wheel replacement scheduled.'
+      },
+      {
+        id: 'ISS-106',
+        title: 'Flickering LED batten lights in Godown Rack Row B',
+        description: '2 overhead 40W LED tubes flickering, making batch/expiry reading hard in backroom.',
+        category: 'electrical_plumbing',
+        zone: 'Backroom Godown Row B',
+        priority: 'low',
+        status: 'in_progress',
+        assignedTo: 'Store Electrician (Mahesh)',
+        reportedAt: 'Yesterday 04:10 PM',
+        slaTarget: 'Today 05:00 PM',
+        notes: 'Spare LED tubes available in store utility room.'
+      },
+      {
+        id: 'ISS-107',
+        title: 'Produce digital weighing scale #1 zero-calibration drift',
+        description: 'Scale was showing +15g offset before store opening.',
+        category: 'pos_billing',
+        zone: 'Fruits & Veg Weighing Desk',
+        priority: 'medium',
+        status: 'resolved',
+        assignedTo: 'Kiran Parmar',
+        reportedAt: '07:10 AM',
+        slaTarget: '30 mins',
+        notes: 'Recalibrated & tested with 1kg standard weight before 7:30 AM.'
+      }
+    ],
+
+    tasks: [
+      {
+        id: 'TSK-201',
+        title: 'Check all Dairy & Bakery near-expiry items and apply FIFO rotation',
+        section: 'Dairy & Bakery Chiller',
+        staffId: 'STF-01',
+        shift: 'Morning (7 AM - 3 PM)',
+        dueTime: '08:30 AM',
+        priority: 'high',
+        status: 'done_on_time',
+        qualityRating: 5,
+        managerRemark: 'Flagged 14 packets near expiry & shifted cleanly.'
+      },
+      {
+        id: 'TSK-202',
+        title: 'Verify opening cash float (₹5,000) & POS paper rolls on Counters 1-3',
+        section: 'Billing Zone',
+        staffId: 'STF-02',
+        shift: 'Morning (7 AM - 3 PM)',
+        dueTime: '08:00 AM',
+        priority: 'high',
+        status: 'done_on_time',
+        qualityRating: 5,
+        managerRemark: 'All 3 active counters ready 10 mins early.'
+      },
+      {
+        id: 'TSK-203',
+        title: 'Refill Fortune Oil 1L & Tata Salt 1kg from Godown to Aisle 3',
+        section: 'Aisle 3 - Grocery Staples',
+        staffId: 'STF-06',
+        shift: 'Morning (7 AM - 3 PM)',
+        dueTime: '09:00 AM',
+        priority: 'critical',
+        status: 'missed',
+        qualityRating: 2,
+        managerRemark: 'Shelf still half-empty at 10:00 AM and 1 oil pouch leaked during stacking.'
+      },
+      {
+        id: 'TSK-204',
+        title: 'Remove wilted leafy greens & refresh misting display',
+        section: 'Fruits & Veg Island',
+        staffId: 'STF-03',
+        shift: 'Morning (7 AM - 3 PM)',
+        dueTime: '08:15 AM',
+        priority: 'high',
+        status: 'done_on_time',
+        qualityRating: 5,
+        managerRemark: 'Fresh stock neatly graded.'
+      },
+      {
+        id: 'TSK-205',
+        title: 'Update Festive Offer shelf price tags across Gondola 1 & 2',
+        section: 'Center Promo Alley',
+        staffId: 'STF-07',
+        shift: 'Evening (2 PM - 10 PM)',
+        dueTime: 'Yesterday 09:00 PM',
+        priority: 'high',
+        status: 'done_late',
+        qualityRating: 2,
+        managerRemark: 'Left 3 old tags unreplaced, causing today’s Dryfruit MRP dispute.'
+      },
+      {
+        id: 'TSK-206',
+        title: 'Unload & count Britannia Bakery morning crates (GRN check)',
+        section: 'Receiving Dock',
+        staffId: 'STF-04',
+        shift: 'Full Day',
+        dueTime: '08:45 AM',
+        priority: 'medium',
+        status: 'done_on_time',
+        qualityRating: 4,
+        managerRemark: 'Count verified; spotted 3 crushed bread packs.'
+      },
+      {
+        id: 'TSK-207',
+        title: 'Clean & sanitize Aisle 3 oil spill and main entrance glass',
+        section: 'Aisle 3 & Entrance',
+        staffId: 'STF-08',
+        shift: 'Morning (7 AM - 3 PM)',
+        dueTime: '09:30 AM',
+        priority: 'critical',
+        status: 'missed',
+        qualityRating: 1,
+        managerRemark: 'Staff absent without prior call; task reassigned.'
+      },
+      {
+        id: 'TSK-208',
+        title: 'Audit Biscuits & Snacks shelf expiry dates (Aisle 2)',
+        section: 'Aisle 2 - Packaged Snacks',
+        staffId: 'STF-06',
+        shift: 'Morning (7 AM - 3 PM)',
+        dueTime: '11:30 AM',
+        priority: 'medium',
+        status: 'in_progress',
+        qualityRating: null,
+        managerRemark: 'Needs close verification by manager.'
+      },
+      {
+        id: 'TSK-209',
+        title: 'Restock Surf Excel & Dishwash bars in Household section',
+        section: 'Aisle 6 - Household',
+        staffId: 'STF-05',
+        shift: 'Evening (2 PM - 10 PM)',
+        dueTime: '03:30 PM',
+        priority: 'medium',
+        status: 'pending',
+        qualityRating: null,
+        managerRemark: ''
+      },
+      {
+        id: 'TSK-210',
+        title: 'Clear customer baskets left near Counter 3 & align queue ropes',
+        section: 'Checkout Counter #3',
+        staffId: 'STF-07',
+        shift: 'Evening (2 PM - 10 PM)',
+        dueTime: '04:00 PM',
+        priority: 'medium',
+        status: 'pending',
+        qualityRating: null,
+        managerRemark: ''
+      }
+    ],
+
+    inventory: [
+      {
+        id: 'SKU-101',
+        name: 'Amul Gold Full Cream Milk 500ml',
+        category: 'catDairy',
+        stock: 34,
+        minStock: 40,
+        unit: 'Pkts',
+        expiryDate: addDays(1),
+        shelf: 'Dairy Chiller Bay 1',
+        clearance: false
+      },
+      {
+        id: 'SKU-102',
+        name: 'Fresh Malai Paneer Block 200g',
+        category: 'catDairy',
+        stock: 14,
+        minStock: 20,
+        unit: 'Pks',
+        expiryDate: addDays(3),
+        shelf: 'Dairy Chiller Bay 1',
+        clearance: true
+      },
+      {
+        id: 'SKU-103',
+        name: 'Whole Wheat Brown Bread 400g',
+        category: 'catBakery',
+        stock: 18,
+        minStock: 15,
+        unit: 'Loaves',
+        expiryDate: addDays(2),
+        shelf: 'Bakery Gondola A',
+        clearance: false
+      },
+      {
+        id: 'SKU-104',
+        name: 'Fortune Sunlite Refined Oil 1L Pouch',
+        category: 'catGrocery',
+        stock: 9,
+        minStock: 35,
+        unit: 'Pouches',
+        expiryDate: addDays(140),
+        shelf: 'Aisle 3 - Rack B2',
+        clearance: false
+      },
+      {
+        id: 'SKU-105',
+        name: 'Tata Iodized Salt 1kg',
+        category: 'catGrocery',
+        stock: 12,
+        minStock: 40,
+        unit: 'Pkts',
+        expiryDate: addDays(300),
+        shelf: 'Aisle 3 - Rack A1',
+        clearance: false
+      },
+      {
+        id: 'SKU-106',
+        name: 'Masti Dahi Cup 400g',
+        category: 'catDairy',
+        stock: 22,
+        minStock: 20,
+        unit: 'Cups',
+        expiryDate: addDays(4),
+        shelf: 'Dairy Chiller Bay 1',
+        clearance: false
+      },
+      {
+        id: 'SKU-107',
+        name: 'Surf Excel Matic Liquid 1L',
+        category: 'catHousehold',
+        stock: 7,
+        minStock: 18,
+        unit: 'Bottles',
+        expiryDate: addDays(420),
+        shelf: 'Aisle 6 - Rack C1',
+        clearance: false
+      },
+      {
+        id: 'SKU-108',
+        name: 'Hydroponic Cherry Tomatoes 250g',
+        category: 'catProduce',
+        stock: 11,
+        minStock: 12,
+        unit: 'Punnets',
+        expiryDate: addDays(2),
+        shelf: 'Produce Chilled Island',
+        clearance: false
+      },
+      {
+        id: 'SKU-109',
+        name: 'Real Mixed Fruit Juice 1L',
+        category: 'catBeverages',
+        stock: 42,
+        minStock: 24,
+        unit: 'Packs',
+        expiryDate: addDays(65),
+        shelf: 'Aisle 4 - Beverages',
+        clearance: false
+      },
+      {
+        id: 'SKU-110',
+        name: 'Garlic Cheese Croissant Pack (2 pcs)',
+        category: 'catBakery',
+        stock: 6,
+        minStock: 10,
+        unit: 'Packs',
+        expiryDate: addDays(-1),
+        shelf: 'Bakery Gondola B',
+        clearance: false
+      }
+    ],
+
+    checklists: [
+      { id: 'CHK-01', group: 'opening', text: 'Main shutter, CCTV recording status & fire exits clear', done: true, time: '06:55 AM' },
+      { id: 'CHK-02', group: 'opening', text: 'Verify Dairy Chiller (2°C–5°C) & Deep Freezer (-18°C) temperatures', done: true, time: '07:12 AM' },
+      { id: 'CHK-03', group: 'opening', text: 'POS billing terminals, EDC card machines & UPI QR stands ready', done: true, time: '07:48 AM' },
+      { id: 'CHK-04', group: 'opening', text: 'Entrance floor, shopping baskets & trolleys sanitized', done: false, time: '' },
+
+      { id: 'CHK-05', group: 'midday', text: 'Re-check Chiller Bay #2 repair & dairy product core temperature', done: false, time: '' },
+      { id: 'CHK-06', group: 'midday', text: 'Top-up fast-moving evening rush items (Milk, Bread, Oil, Snacks)', done: false, time: '' },
+      { id: 'CHK-07', group: 'midday', text: 'Washroom, produce waste bins & checkout aisle cleanliness check', done: false, time: '' },
+
+      { id: 'CHK-08', group: 'closing', text: 'Reconcile cash drawers across Counters 1-4 with Z-report', done: false, time: '' },
+      { id: 'CHK-09', group: 'closing', text: 'Remove expired bakery/produce items & log wastage sheet', done: false, time: '' },
+      { id: 'CHK-10', group: 'closing', text: 'Switch off non-essential AC/lighting; keep cold-chain power ON', done: false, time: '' }
+    ],
+
+    vendors: [
+      {
+        id: 'PO-8841',
+        vendor: 'Anand Dairy Cooperative Supply',
+        items: 'Milk Pouches (180), Paneer 200g (40), Curd 400g (50)',
+        eta: '06:30 AM Slot',
+        amount: '₹14,850',
+        status: 'received',
+        note: 'Full crates received at 4°C.'
+      },
+      {
+        id: 'PO-8842',
+        vendor: 'BakeFresh Daily Distributors',
+        items: 'Brown Bread (30), White Sandwich Bread (45), Buns (24)',
+        eta: '08:15 AM Slot',
+        amount: '₹4,620',
+        status: 'shortage',
+        note: '3 loaves crushed in transit — ₹165 debit note raised.'
+      },
+      {
+        id: 'PO-8843',
+        vendor: 'umiya Edible Oils & Staples',
+        items: 'Fortune Oil 1L (80), Tata Salt 1kg (100), Sugar 5kg (30)',
+        eta: '12:30 PM Slot',
+        amount: '₹28,400',
+        status: 'expected',
+        note: 'Priority unloading needed for Aisle 3 low stock.'
+      },
+      {
+        id: 'PO-8844',
+        vendor: 'Metro Home & Personal Care',
+        items: 'Surf Excel Liquid 1L (36), Dishwash Bars (60), Floor Cleaner (24)',
+        eta: '04:00 PM Slot',
+        amount: '₹19,200',
+        status: 'expected',
+        note: ''
+      }
+    ]
+  };
+};

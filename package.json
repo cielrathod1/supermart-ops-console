@@ -1,0 +1,13 @@
+{
+  "name": "supermart-ops-hub",
+  "version": "1.0.0",
+  "description": "Multilingual Supermarket Operations Manager Control Center",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

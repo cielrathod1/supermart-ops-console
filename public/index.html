@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperMart Ops — Supermarket Operations Manager Console</title>
+  <meta name="description" content="Multilingual Supermarket Operations Manager Console for store maintenance issues, staff task tracking, performance reports, stock expiry alerts, checklists, and vendor deliveries." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main Navigation">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">SM</div>
+        <div>
+          <div class="brand-title" id="sidebar-app-name">SuperMart Ops</div>
+          <div class="brand-subtitle" id="sidebar-app-role">Operations Manager Console</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="main-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="store-status-row">
+          <span id="sidebar-store-name">Navrangpura Mega Store #04</span>
+        </div>
+        <button type="button" class="reset-demo-btn" id="btn-reset-demo">Reset Sample Data</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title-group">
+          <h1 id="page-heading">Daily Overview</h1>
+          <p class="topbar-subtitle" id="page-subheading"></p>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="lang-switcher" role="group" aria-label="Language Switcher">
+            <button type="button" class="lang-btn" id="lang-btn-en" data-lang="en">English</button>
+            <button type="button" class="lang-btn" id="lang-btn-hi" data-lang="hi">हिंदी</button>
+            <button type="button" class="lang-btn active" id="lang-btn-gu" data-lang="gu">ગુજરાતી</button>
+          </div>
+          <div id="topbar-primary-action"></div>
+        </div>
+      </header>
+
+      <main class="content-wrap" id="app-content"></main>
+    </div>
+  </div>
+
+  <!-- Shared Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close">&times;</button>
+      </div>
+      <form id="modal-form">
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modal-submit-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="app-toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="/i18n.js"></script>
+  <script src="/seed-data.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
