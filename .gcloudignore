@@ -2,6 +2,10 @@
 .gitignore
 .env
 .env.*
+.venv/
+venv/
+__pycache__/
+*.pyc
 .next/cache/
 node_modules/.cache/
 .cache/
@@ -10,3 +14,10 @@ coverage/
 *.map
 *.d.ts
 *.tsbuildinfo
+src/
+node_modules/@esbuild/
+node_modules/esbuild/
+OPEN-SUPERMART-APP.html
+server.ps1
+start-windows.bat
+start-mac-linux.sh

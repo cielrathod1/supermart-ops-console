@@ -1,0 +1,383 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - /staffDirectory/{email} -> email: lowercase string (<=160, immutable), staffId: string (<=40), name: string (<=100), department: string (<=40), shift: string (<=60), appRole: string ('staff'), updatedAt: string (<=40)
+// - /staffProfiles/{staffId} -> id: string (<=40, immutable), name: string (<=100), role: string (<=100), department: string (<=40), shift: string (<=60), staffEmail: lowercase string (<=160), attendanceToday: string (in ['present','late','absent']), monthDaysPresent..histRatedCount: number (>=0), managerNote: string (<=500), updatedAt: string (<=40)
+// - /joinRequests/{uid} -> uid: string (== uid, immutable), email: lowercase string (== authEmail(), immutable), displayName: string (<=100), requestedRoleNote: string (<=200), status: string ('pending'), createdAt: string (<=40, immutable)
+// - /tasks/{taskId} -> id: string (<=40, immutable), title: string (<=240), section: string (<=120), staffId: string (<=40), staffName: string (<=100), assignedEmail: lowercase string (<=160), shift: string (<=60), dueTime: string (<=40), priority: string, status: string, staffNote: string (<=400), qualityRating: number (0..5), managerRemark: string (<=400), updatedAt: string (<=40)
+// - /inventory/{skuId} -> id: string (<=40, immutable), name: string (<=180), category: string (<=40), stock: number (0..100000), minStock: number (0..100000), unit: string (<=30), expiryDate: string (YYYY-MM-DD), shelf: string (<=100), clearance: bool, lastUpdatedByUid: string (<=128), lastUpdatedByName: string (<=100), updatedAt: string (<=40)
+// - /issues/{issueId} -> id: string (<=40, immutable), title: string (<=220), description: string (<=600), category: string, zone: string (<=120), priority: string, status: string, assignedTo: string (<=140), reportedByUid: string (<=128, immutable), reportedByName: string (<=100, immutable), reportedAt: string (<=40, immutable), slaTarget: string (<=60), notes: string (<=500), updatedAt: string (<=40)
+// - /checklists/{checkId} -> id: string (<=40, immutable), group: string (in ['opening','midday','closing']), text: string (<=260), done: bool, time: string (<=30), updatedAt: string (<=40)
+// - /vendors/{poId} -> id: string (<=40, immutable), vendor: string (<=160), items: string (<=400), eta: string (<=60), amount: string (<=40), status: string (in ['expected','received','shortage']), note: string (<=400), updatedAt: string (<=40)
+//
+// Access Matrix:
+// - /staffDirectory/{email}: get -> manager or verified self authEmail(); list/create/update/delete -> manager only
+// - /staffProfiles/{staffId}: get/list/create/update/delete -> manager only
+// - /joinRequests/{uid}: get -> manager or owner(uid); create -> verified owner(uid) with status=='pending'; list/update/delete -> manager only
+// - /tasks/{taskId}: get/list -> manager or authorized staff assigned via assignedEmail == authEmail(); create/delete -> manager; update -> manager, or assigned authorized staff updating only ['status','staffNote','updatedAt'] to ['in_progress','staff_done']
+// - /inventory/{skuId}: get/list -> manager or authorized staff; create/delete -> manager; update -> manager, or authorized staff updating only ['stock','expiryDate','clearance','shelf','lastUpdatedByUid','lastUpdatedByName','updatedAt'] with lastUpdatedByName == staffDirName()
+// - /issues/{issueId}: get/list -> manager or authorized staff; create -> manager (any valid status) or authorized staff (status == 'open' & reportedByName == staffDirName()); update/delete -> manager only
+// - /checklists/{checkId} & /vendors/{poId}: get/list/create/update/delete -> manager only
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAuth() {
+      return isAuthenticated()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+
+    function authEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isManager() {
+      return isVerifiedAuth()
+        && authEmail() == 'cielrathod1@gmail.com';
+    }
+
+    function isAuthorizedStaff() {
+      return isVerifiedAuth()
+        && exists(/databases/$(database)/documents/staffDirectory/$(authEmail()))
+        && get(/databases/$(database)/documents/staffDirectory/$(authEmail())).data.appRole == 'staff';
+    }
+
+    function staffDirName() {
+      return get(/databases/$(database)/documents/staffDirectory/$(authEmail())).data.name;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidLowerEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 160
+        && email == email.lower()
+        && email.matches("^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$");
+    }
+
+    function isBoundedNumber(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function isValidDepartment(dept) {
+      return dept in ['dairy_fresh', 'billing_pos', 'floor_stock', 'produce', 'godown', 'housekeeping'];
+    }
+
+    function isValidPriority(prio) {
+      return prio in ['critical', 'high', 'medium', 'low'];
+    }
+
+    function isValidStaffDirectory(data) {
+      return hasRequiredFields(['email', 'staffId', 'name', 'department', 'shift', 'appRole', 'updatedAt'])
+        && hasOnlyAllowedFields(['email', 'staffId', 'name', 'department', 'shift', 'appRole', 'updatedAt'])
+        && isValidLowerEmail(data.email)
+        && isNonEmptyString(data.staffId, 40)
+        && isNonEmptyString(data.name, 100)
+        && isValidDepartment(data.department)
+        && isNonEmptyString(data.shift, 60)
+        && data.appRole == 'staff'
+        && isNonEmptyString(data.updatedAt, 40);
+    }
+
+    function isValidStaffProfile(data) {
+      return hasRequiredFields([
+          'id', 'name', 'role', 'department', 'shift', 'staffEmail',
+          'attendanceToday', 'monthDaysPresent', 'monthDaysTotal', 'lateDaysMonth',
+          'histAssigned', 'histOnTime', 'histLate', 'histMissed',
+          'histQualitySum', 'histRatedCount', 'managerNote', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'id', 'name', 'role', 'department', 'shift', 'staffEmail',
+          'attendanceToday', 'monthDaysPresent', 'monthDaysTotal', 'lateDaysMonth',
+          'histAssigned', 'histOnTime', 'histLate', 'histMissed',
+          'histQualitySum', 'histRatedCount', 'managerNote', 'updatedAt'
+        ])
+        && isNonEmptyString(data.id, 40)
+        && isNonEmptyString(data.name, 100)
+        && isNonEmptyString(data.role, 100)
+        && isValidDepartment(data.department)
+        && isNonEmptyString(data.shift, 60)
+        && (data.staffEmail == '' || isValidLowerEmail(data.staffEmail))
+        && data.attendanceToday in ['present', 'late', 'absent']
+        && isBoundedNumber(data.monthDaysPresent, 0, 366)
+        && isBoundedNumber(data.monthDaysTotal, 1, 366)
+        && isBoundedNumber(data.lateDaysMonth, 0, 366)
+        && isBoundedNumber(data.histAssigned, 0, 10000)
+        && isBoundedNumber(data.histOnTime, 0, 10000)
+        && isBoundedNumber(data.histLate, 0, 10000)
+        && isBoundedNumber(data.histMissed, 0, 10000)
+        && isBoundedNumber(data.histQualitySum, 0, 50000)
+        && isBoundedNumber(data.histRatedCount, 0, 10000)
+        && isBoundedString(data.managerNote, 500)
+        && isNonEmptyString(data.updatedAt, 40);
+    }
+
+    function isValidJoinRequest(data) {
+      return hasRequiredFields(['uid', 'email', 'displayName', 'requestedRoleNote', 'status', 'createdAt'])
+        && hasOnlyAllowedFields(['uid', 'email', 'displayName', 'requestedRoleNote', 'status', 'createdAt'])
+        && isNonEmptyString(data.uid, 128)
+        && isValidLowerEmail(data.email)
+        && isNonEmptyString(data.displayName, 100)
+        && isBoundedString(data.requestedRoleNote, 200)
+        && data.status in ['pending', 'approved', 'rejected']
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    function isValidTask(data) {
+      return hasRequiredFields([
+          'id', 'title', 'section', 'staffId', 'staffName', 'assignedEmail',
+          'shift', 'dueTime', 'priority', 'status', 'staffNote',
+          'qualityRating', 'managerRemark', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'id', 'title', 'section', 'staffId', 'staffName', 'assignedEmail',
+          'shift', 'dueTime', 'priority', 'status', 'staffNote',
+          'qualityRating', 'managerRemark', 'updatedAt'
+        ])
+        && isNonEmptyString(data.id, 40)
+        && isNonEmptyString(data.title, 240)
+        && isNonEmptyString(data.section, 120)
+        && isNonEmptyString(data.staffId, 40)
+        && isNonEmptyString(data.staffName, 100)
+        && (data.assignedEmail == '' || isValidLowerEmail(data.assignedEmail))
+        && isNonEmptyString(data.shift, 60)
+        && isNonEmptyString(data.dueTime, 40)
+        && isValidPriority(data.priority)
+        && data.status in ['pending', 'in_progress', 'staff_done', 'done_on_time', 'done_late', 'missed']
+        && isBoundedString(data.staffNote, 400)
+        && isBoundedNumber(data.qualityRating, 0, 5)
+        && isBoundedString(data.managerRemark, 400)
+        && isNonEmptyString(data.updatedAt, 40);
+    }
+
+    function isValidInventory(data) {
+      return hasRequiredFields([
+          'id', 'name', 'category', 'stock', 'minStock', 'unit',
+          'expiryDate', 'shelf', 'clearance', 'lastUpdatedByUid',
+          'lastUpdatedByName', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'id', 'name', 'category', 'stock', 'minStock', 'unit',
+          'expiryDate', 'shelf', 'clearance', 'lastUpdatedByUid',
+          'lastUpdatedByName', 'updatedAt'
+        ])
+        && isNonEmptyString(data.id, 40)
+        && isNonEmptyString(data.name, 180)
+        && data.category in ['catDairy', 'catBakery', 'catGrocery', 'catProduce', 'catBeverages', 'catHousehold']
+        && isBoundedNumber(data.stock, 0, 100000)
+        && isBoundedNumber(data.minStock, 0, 100000)
+        && isNonEmptyString(data.unit, 30)
+        && data.expiryDate is string
+        && data.expiryDate.size() == 10
+        && data.expiryDate.matches("^\\d{4}-\\d{2}-\\d{2}$")
+        && isNonEmptyString(data.shelf, 100)
+        && data.clearance is bool
+        && isNonEmptyString(data.lastUpdatedByUid, 128)
+        && isNonEmptyString(data.lastUpdatedByName, 100)
+        && isNonEmptyString(data.updatedAt, 40);
+    }
+
+    function isValidIssue(data) {
+      return hasRequiredFields([
+          'id', 'title', 'description', 'category', 'zone', 'priority',
+          'status', 'assignedTo', 'reportedByUid', 'reportedByName',
+          'reportedAt', 'slaTarget', 'notes', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'id', 'title', 'description', 'category', 'zone', 'priority',
+          'status', 'assignedTo', 'reportedByUid', 'reportedByName',
+          'reportedAt', 'slaTarget', 'notes', 'updatedAt'
+        ])
+        && isNonEmptyString(data.id, 40)
+        && isNonEmptyString(data.title, 220)
+        && isBoundedString(data.description, 600)
+        && data.category in ['refrigeration', 'pos_billing', 'electrical_plumbing', 'cleanliness_safety', 'shelf_equipment', 'customer_dispute', 'other']
+        && isNonEmptyString(data.zone, 120)
+        && isValidPriority(data.priority)
+        && data.status in ['open', 'in_progress', 'escalated', 'resolved']
+        && isBoundedString(data.assignedTo, 140)
+        && isNonEmptyString(data.reportedByUid, 128)
+        && isNonEmptyString(data.reportedByName, 100)
+        && isNonEmptyString(data.reportedAt, 40)
+        && isBoundedString(data.slaTarget, 60)
+        && isBoundedString(data.notes, 500)
+        && isNonEmptyString(data.updatedAt, 40);
+    }
+
+    function isValidChecklist(data) {
+      return hasRequiredFields(['id', 'group', 'text', 'done', 'time', 'updatedAt'])
+        && hasOnlyAllowedFields(['id', 'group', 'text', 'done', 'time', 'updatedAt'])
+        && isNonEmptyString(data.id, 40)
+        && data.group in ['opening', 'midday', 'closing']
+        && isNonEmptyString(data.text, 260)
+        && data.done is bool
+        && isBoundedString(data.time, 30)
+        && isNonEmptyString(data.updatedAt, 40);
+    }
+
+    function isValidVendor(data) {
+      return hasRequiredFields(['id', 'vendor', 'items', 'eta', 'amount', 'status', 'note', 'updatedAt'])
+        && hasOnlyAllowedFields(['id', 'vendor', 'items', 'eta', 'amount', 'status', 'note', 'updatedAt'])
+        && isNonEmptyString(data.id, 40)
+        && isNonEmptyString(data.vendor, 160)
+        && isNonEmptyString(data.items, 400)
+        && isBoundedString(data.eta, 60)
+        && isBoundedString(data.amount, 40)
+        && data.status in ['expected', 'received', 'shortage']
+        && isBoundedString(data.note, 400)
+        && isNonEmptyString(data.updatedAt, 40);
+    }
+
+    match /staffDirectory/{email} {
+      allow get: if isManager() || (isVerifiedAuth() && authEmail() == email);
+      allow list: if isManager();
+      allow create: if isManager()
+        && email == email.lower()
+        && request.resource.data.email == email
+        && isValidStaffDirectory(request.resource.data);
+      allow update: if isManager()
+        && isValidStaffDirectory(request.resource.data)
+        && areImmutableFieldsUnchanged(['email']);
+      allow delete: if isManager();
+    }
+
+    match /staffProfiles/{staffId} {
+      allow get, list: if isManager();
+      allow create: if isManager()
+        && request.resource.data.id == staffId
+        && isValidStaffProfile(request.resource.data);
+      allow update: if isManager()
+        && isValidStaffProfile(request.resource.data)
+        && areImmutableFieldsUnchanged(['id']);
+      allow delete: if isManager();
+    }
+
+    match /joinRequests/{uid} {
+      allow get: if isManager() || isOwner(uid);
+      allow list: if isManager();
+      allow create: if isOwner(uid)
+        && isVerifiedAuth()
+        && request.resource.data.uid == uid
+        && request.resource.data.email == authEmail()
+        && request.resource.data.status == 'pending'
+        && isValidJoinRequest(request.resource.data);
+      allow update: if isManager()
+        && isValidJoinRequest(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'email', 'createdAt']);
+      allow delete: if isManager();
+    }
+
+    match /tasks/{taskId} {
+      allow get, list: if isManager()
+        || (isAuthorizedStaff() && resource.data.assignedEmail == authEmail());
+      allow create: if isManager()
+        && request.resource.data.id == taskId
+        && isValidTask(request.resource.data);
+      allow update: if isValidTask(request.resource.data)
+        && areImmutableFieldsUnchanged(['id'])
+        && (
+          isManager()
+          || (
+            isAuthorizedStaff()
+            && resource.data.assignedEmail == authEmail()
+            && resource.data.status in ['pending', 'in_progress', 'staff_done']
+            && request.resource.data.status in ['in_progress', 'staff_done']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'staffNote', 'updatedAt'])
+          )
+        );
+      allow delete: if isManager();
+    }
+
+    match /inventory/{skuId} {
+      allow get, list: if isManager() || isAuthorizedStaff();
+      allow create: if isManager()
+        && request.resource.data.id == skuId
+        && request.resource.data.lastUpdatedByUid == request.auth.uid
+        && isValidInventory(request.resource.data);
+      allow update: if isValidInventory(request.resource.data)
+        && areImmutableFieldsUnchanged(['id'])
+        && request.resource.data.lastUpdatedByUid == request.auth.uid
+        && (
+          isManager()
+          || (
+            isAuthorizedStaff()
+            && request.resource.data.lastUpdatedByName == staffDirName()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'stock', 'expiryDate', 'clearance', 'shelf',
+              'lastUpdatedByUid', 'lastUpdatedByName', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isManager();
+    }
+
+    match /issues/{issueId} {
+      allow get, list: if isManager() || isAuthorizedStaff();
+      allow create: if request.resource.data.id == issueId
+        && request.resource.data.reportedByUid == request.auth.uid
+        && isValidIssue(request.resource.data)
+        && (
+          isManager()
+          || (
+            isAuthorizedStaff()
+            && request.resource.data.status == 'open'
+            && request.resource.data.reportedByName == staffDirName()
+          )
+        );
+      allow update: if isManager()
+        && isValidIssue(request.resource.data)
+        && areImmutableFieldsUnchanged(['id', 'reportedByUid', 'reportedByName', 'reportedAt']);
+      allow delete: if isManager();
+    }
+
+    match /checklists/{checkId} {
+      allow get, list: if isManager();
+      allow create: if isManager()
+        && request.resource.data.id == checkId
+        && isValidChecklist(request.resource.data);
+      allow update: if isManager()
+        && isValidChecklist(request.resource.data)
+        && areImmutableFieldsUnchanged(['id']);
+      allow delete: if isManager();
+    }
+
+    match /vendors/{poId} {
+      allow get, list: if isManager();
+      allow create: if isManager()
+        && request.resource.data.id == poId
+        && isValidVendor(request.resource.data);
+      allow update: if isManager()
+        && isValidVendor(request.resource.data)
+        && areImmutableFieldsUnchanged(['id']);
+      allow delete: if isManager();
+    }
+  }
+}

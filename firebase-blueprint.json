@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "StaffDirectoryEntry": {
+      "title": "Authorized Store Staff Directory Entry",
+      "description": "Maps a staff member's verified Google email to their store staff profile ID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "staffId": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 40 },
+        "shift": { "type": "string", "maxLength": 60 },
+        "appRole": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["email", "staffId", "name", "department", "shift", "appRole", "updatedAt"]
+    },
+    "StaffProfile": {
+      "title": "Manager Internal Staff Profile & Performance Record",
+      "description": "Manager-only staff roster entry with attendance, historical performance metrics, linked staff email, and coaching notes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 40 },
+        "shift": { "type": "string", "maxLength": 60 },
+        "staffEmail": { "type": "string", "maxLength": 160 },
+        "attendanceToday": { "type": "string", "maxLength": 20 },
+        "monthDaysPresent": { "type": "number" },
+        "monthDaysTotal": { "type": "number" },
+        "lateDaysMonth": { "type": "number" },
+        "histAssigned": { "type": "number" },
+        "histOnTime": { "type": "number" },
+        "histLate": { "type": "number" },
+        "histMissed": { "type": "number" },
+        "histQualitySum": { "type": "number" },
+        "histRatedCount": { "type": "number" },
+        "managerNote": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "role", "department", "shift", "staffEmail", "attendanceToday", "monthDaysPresent", "monthDaysTotal", "lateDaysMonth", "histAssigned", "histOnTime", "histLate", "histMissed", "histQualitySum", "histRatedCount", "managerNote", "updatedAt"]
+    },
+    "JoinRequest": {
+      "title": "Staff Mobile Access Request",
+      "description": "Submitted by a newly signed-in staff member requesting the manager to link their Google account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "requestedRoleNote": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "email", "displayName", "requestedRoleNote", "status", "createdAt"]
+    },
+    "StoreTask": {
+      "title": "Supermarket Floor Task",
+      "description": "Daily operational task assigned to a staff member, updatable by that staff member from mobile and verified/rated by manager.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 240 },
+        "section": { "type": "string", "maxLength": 120 },
+        "staffId": { "type": "string", "maxLength": 40 },
+        "staffName": { "type": "string", "maxLength": 100 },
+        "assignedEmail": { "type": "string", "maxLength": 160 },
+        "shift": { "type": "string", "maxLength": 60 },
+        "dueTime": { "type": "string", "maxLength": 40 },
+        "priority": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "maxLength": 30 },
+        "staffNote": { "type": "string", "maxLength": 400 },
+        "qualityRating": { "type": "number" },
+        "managerRemark": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "title", "section", "staffId", "staffName", "assignedEmail", "shift", "dueTime", "priority", "status", "staffNote", "qualityRating", "managerRemark", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "Store Inventory & Expiry Record",
+      "description": "Product stock level, shelf location, and expiry date updatable by both manager and authorized floor staff without exposing employee emails.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 40 },
+        "stock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 30 },
+        "expiryDate": { "type": "string", "maxLength": 16, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "shelf": { "type": "string", "maxLength": 100 },
+        "clearance": { "type": "boolean" },
+        "lastUpdatedByUid": { "type": "string", "maxLength": 128 },
+        "lastUpdatedByName": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "category", "stock", "minStock", "unit", "expiryDate", "shelf", "clearance", "lastUpdatedByUid", "lastUpdatedByName", "updatedAt"]
+    },
+    "StoreIssue": {
+      "title": "Maintenance & Store Operational Issue",
+      "description": "Equipment breakdown, POS error, safety hazard, or operational issue reportable by manager and authorized staff without exposing PII emails.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 220 },
+        "description": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 40 },
+        "zone": { "type": "string", "maxLength": 120 },
+        "priority": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "maxLength": 30 },
+        "assignedTo": { "type": "string", "maxLength": 140 },
+        "reportedByUid": { "type": "string", "maxLength": 128 },
+        "reportedByName": { "type": "string", "maxLength": 100 },
+        "reportedAt": { "type": "string", "maxLength": 40 },
+        "slaTarget": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "title", "description", "category", "zone", "priority", "status", "assignedTo", "reportedByUid", "reportedByName", "reportedAt", "slaTarget", "notes", "updatedAt"]
+    },
+    "ChecklistItem": {
+      "title": "Daily Store Checklist Item",
+      "description": "Opening, mid-day, or closing store verification item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "group": { "type": "string", "maxLength": 30 },
+        "text": { "type": "string", "maxLength": 260 },
+        "done": { "type": "boolean" },
+        "time": { "type": "string", "maxLength": 30 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "group", "text", "done", "time", "updatedAt"]
+    },
+    "VendorOrder": {
+      "title": "Supplier Purchase Order & GRN",
+      "description": "Expected supplier delivery and goods receiving verification record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "vendor": { "type": "string", "maxLength": 160 },
+        "items": { "type": "string", "maxLength": 400 },
+        "eta": { "type": "string", "maxLength": 60 },
+        "amount": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "maxLength": 30 },
+        "note": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "vendor", "items", "eta", "amount", "status", "note", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/staffDirectory/{email}": {
+      "schema": "StaffDirectoryEntry",
+      "description": "Authorized store staff lookup keyed by Google email."
+    },
+    "/staffProfiles/{staffId}": {
+      "schema": "StaffProfile",
+      "description": "Manager-only internal staff roster, performance metrics, and coaching remarks."
+    },
+    "/joinRequests/{uid}": {
+      "schema": "JoinRequest",
+      "description": "Pending staff phone sign-in approval requests."
+    },
+    "/tasks/{taskId}": {
+      "schema": "StoreTask",
+      "description": "Assigned store tasks synced in real time between manager and assigned staff phones."
+    },
+    "/inventory/{skuId}": {
+      "schema": "InventoryItem",
+      "description": "Store inventory stock counts and expiry dates editable by manager and authorized staff."
+    },
+    "/issues/{issueId}": {
+      "schema": "StoreIssue",
+      "description": "Store maintenance and operational issue tickets."
+    },
+    "/checklists/{checkId}": {
+      "schema": "ChecklistItem",
+      "description": "Daily opening, mid-day, and closing checklist items."
+    },
+    "/vendors/{poId}": {
+      "schema": "VendorOrder",
+      "description": "Supplier purchase orders and GRN delivery checks."
+    }
+  }
+}
